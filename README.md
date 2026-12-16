@@ -112,7 +112,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 
 To load MySQL, Pentaho needs the `mysql-connector-j` driver in `data-integration/lib/` and these variables in `~/.kettle/kettle.properties`: `APD_DB_HOST`, `APD_DB_PORT`, `APD_DB_NAME`, `APD_DB_USER` and `APD_DB_PASSWORD`.
 
-## Team
+## Contributors
 
 - Unai Harvey ([@UnaiHarvey](https://github.com/UnaiHarvey))
 - Álvaro López ([@alvarolopez6](https://github.com/alvarolopez6))
