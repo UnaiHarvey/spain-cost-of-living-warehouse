@@ -1,97 +1,99 @@
-# Coste de la vida y poder adquisitivo por comunidad autónoma
+# Cost of living and purchasing power across Spanish regions
 
-Práctica de Adquisición y Preparación de Datos (Universidad de Alicante, curso 2026-27). Cruzamos tres encuestas del INE (precios, salarios y gasto de los hogares) en un almacén de datos para analizar el coste de la vida de cada comunidad entre 2019 y 2025.
+A data warehouse that combines three surveys from the Spanish National Statistics Institute (INE), covering prices, wages and household spending, to analyse how the cost of living changed in each of Spain's 17 regions and 2 autonomous cities between 2019 and 2025.
 
-## Preguntas y resultados
+Built as a team project for the Data Acquisition and Preparation course at the University of Alicante. The data, code and presentation are in Spanish.
 
-De 2019 a 2025:
+## Questions and results
 
-| Pregunta | Resultado |
+From 2019 to 2025:
+
+| Question | Result |
 |---|---|
-| 1. ¿Qué grupos de gasto han subido más de precio en cada comunidad? | **Alimentos y bebidas**, el primero en todas: +37,9 % en España (entre +34,9 % y +43,7 % según la comunidad) |
-| 2. ¿Ha ganado o perdido poder adquisitivo el trabajador medio de cada comunidad? | En España, empate (−0,1 %). Pero **5 comunidades ganan** (Baleares, +4,2 %) y **12 pierden** (Cantabria, −8,0 %) |
-| 3. ¿Cuántos euros más al año le cuesta a un hogar medio mantener su consumo, y qué grupos de gasto lo explican? | **6.251 € más al año.** Un tercio, vivienda y suministros |
+| 1. Which spending groups have gone up the most in price in each region? | **Food and drinks**, first in every region: +37.9 % nationally (between +34.9 % and +43.7 % depending on the region) |
+| 2. Has the average worker in each region gained or lost purchasing power? | Nationally, a draw (−0.1 %). But **5 regions gain** (Balearic Islands, +4.2 %) and **12 lose** (Cantabria, −8.0 %) |
+| 3. How many more euros a year does an average household need to keep its consumption, and which spending groups explain it? | **€6,251 more a year.** A third of it is housing and utilities |
 
-Cada respuesta se obtiene con una consulta al almacén, en [`warehouse/sql/`](warehouse/sql/); su resultado está en el `.txt` del mismo nombre.
+Each answer comes from a query on the warehouse, in [`warehouse/sql/`](warehouse/sql/); its output is in the `.txt` file with the same name.
 
 <table>
   <tr>
-    <td width="50%"><img src="visualizations/mapa_3d.gif" alt="Mapa 3D de las comunidades, de 2019 a 2025: la altura es el sobrecoste anual del hogar medio y el color, la variación del poder adquisitivo del salario"></td>
-    <td width="50%"><img src="visualizations/evolucion_precios.png" alt="Evolución del IPC por grupo de gasto, con 2019 = 100"></td>
+    <td width="50%"><img src="visualizations/mapa_3d.gif" alt="3D map of the regions from 2019 to 2025: height is the extra yearly cost for the average household and colour is the change in purchasing power of wages"></td>
+    <td width="50%"><img src="visualizations/evolucion_precios.png" alt="Consumer price index by spending group, 2019 = 100"></td>
   </tr>
   <tr>
-    <td align="center"><a href="visualizations/mapa_3d.html">Mapa 3D</a>: altura, euros de más al año por hogar; color, poder adquisitivo del salario</td>
-    <td align="center"><a href="visualizations/evolucion_precios.html">Evolución de precios</a> por grupo de gasto (2019 = 100)</td>
+    <td align="center"><a href="visualizations/mapa_3d.html">3D map</a>: height, extra euros a year per household; colour, purchasing power of wages</td>
+    <td align="center"><a href="visualizations/evolucion_precios.html">Price evolution</a> by spending group (2019 = 100)</td>
   </tr>
 </table>
 
-## Fuentes
+## Sources
 
-| Fuente | Para qué | Granularidad |
+| Source | Used for | Granularity |
 |---|---|---|
-| INE, IPC base 2025 (tabla 76136) | Precios por grupo de gasto | Mensual, comunidad, 13 grupos |
-| INE, Encuesta Trimestral de Coste Laboral (tabla 6061) | Salario medio por trabajador | Trimestral, comunidad, 3 sectores y total |
-| INE, Encuesta de Presupuestos Familiares (tabla 73991) | Gasto medio por hogar | Anual, comunidad, 13 grupos |
-| Wikidata (SPARQL) | Capital, superficie y coordenadas de cada comunidad | Comunidad |
-| Eurostat GISCO, NUTS 2024 | Polígonos del mapa | Comunidad (NUTS-2) |
+| INE, Consumer Price Index, base 2025 (table 76136) | Prices by spending group | Monthly, region, 13 groups |
+| INE, Quarterly Labour Cost Survey (table 6061) | Average wage per worker | Quarterly, region, 3 sectors and total |
+| INE, Household Budget Survey (table 73991) | Average spending per household | Yearly, region, 13 groups |
+| Wikidata (SPARQL) | Capital, area and coordinates of each region | Region |
+| Eurostat GISCO, NUTS 2024 | Map polygons | Region (NUTS-2) |
 
-Detalle de cada fichero en [`data/README.md`](data/README.md).
+Details for each file in [`data/README.md`](data/README.md).
 
-## Proceso
+## Pipeline
 
 ```
-INE, Wikidata, GISCO ──► Pentaho (ETL) ──► CSV + MySQL ──► consultas SQL, tripletas y visualizaciones
+INE, Wikidata, GISCO ──► Pentaho (ETL) ──► CSV + MySQL ──► SQL queries, RDF triples and visualizations
 ```
 
-- **Almacén:** constelación de tres hechos (precios, coste laboral y gasto de los hogares) que comparten las dimensiones de tiempo y territorio. Diagramas conceptual, lógico y físico en [`warehouse/diagramas/`](warehouse/diagramas/).
-- **ETL:** un job de Pentaho con cuatro transformaciones: dimensiones y un hecho en cada una. Limpia, enriquece y valida los datos, escribe los CSV y los carga en MySQL.
-- **Tripletas:** el almacén publicado con el vocabulario de schema.org (110.045 tripletas), con las comunidades enlazadas a Wikidata. Un segundo script lo comprueba con consultas SPARQL.
+- **Warehouse:** a fact constellation with three fact tables (prices, labour cost and household spending) that share the time and territory dimensions. Conceptual, logical and physical diagrams in [`warehouse/diagramas/`](warehouse/diagramas/).
+- **ETL:** one Pentaho job with four transformations, one for the dimensions and one for each fact table. It cleans, enriches and validates the data, writes the CSV files and loads them into MySQL.
+- **Linked data:** the warehouse published with the schema.org vocabulary (110,045 triples), with the regions linked to Wikidata. A second script checks it with SPARQL queries.
 
 <p align="center">
-  <img src="warehouse/diagramas/diseno_conceptual.png" width="700" alt="Diseño conceptual del almacén">
+  <img src="warehouse/diagramas/diseno_conceptual.png" width="700" alt="Conceptual design of the warehouse">
 </p>
 
-## Estructura
+## Project structure
 
 ```
 data/
-├── raw/                    fuentes tal como se descargan (INE, Wikidata, GISCO)
-├── processed/              las 7 tablas del almacén en CSV, generadas por Pentaho
-│   └── validacion/         resultado de las comprobaciones del ETL
-└── rdf/                    tripletas (coste_vida.ttl) y su comprobación
+├── raw/                    sources as downloaded (INE, Wikidata, GISCO)
+├── processed/              the 7 warehouse tables as CSV, generated by Pentaho
+│   └── validacion/         output of the ETL checks
+└── rdf/                    triples (coste_vida.ttl) and their check
 etl/
-├── pentaho/                etl_completo.kjb y sus cuatro transformaciones
-└── python/                 descarga y perfilado de las fuentes; generación y comprobación de las tripletas
+├── pentaho/                etl_completo.kjb and its four transformations
+└── python/                 download and profiling of the sources; generation and check of the triples
 warehouse/
 ├── docker-compose.yml      MySQL 8.4
-├── diagramas/              diseño conceptual, lógico y físico
-└── sql/                    creación del almacén y una consulta por pregunta
-visualizations/             mapa 3D, evolución de precios y el script que los genera
-presentacion/               presentación de la exposición: HTML (con sus dos gráficos interactivos al lado) y PDF
-requirements.txt            librerías de Python (tripletas y visualizaciones)
-LICENSE                     licencia MIT
+├── diagramas/              conceptual, logical and physical design
+└── sql/                    warehouse creation and one query per question
+visualizations/             3D map, price evolution and the script that builds them
+presentacion/               slides for the final presentation: HTML (with both interactive charts) and PDF
+requirements.txt            Python libraries (triples and visualizations)
+LICENSE                     MIT licence
 ```
 
-## Validaciones
+## Data checks
 
-En [`data/processed/validacion/`](data/processed/validacion/). Un CSV vacío significa que la comprobación se supera.
+In [`data/processed/validacion/`](data/processed/validacion/). An empty CSV means the check passed.
 
-| Comprobación | Resultado |
+| Check | Result |
 |---|---|
-| Coste laboral total = salarial + otros costes | ✔ vacío |
-| Variación anual del IPC recalculada = la del INE | ✔ vacío |
-| Todas las comunidades tienen polígono en GISCO | ✔ vacío |
-| Huecos de la EPF | 21, todos de Ceuta y Melilla |
-| Salarios atípicos (±8 % frente al año anterior y al siguiente) | 128, reales; se mantienen |
+| Total labour cost = wage cost + other costs | ✔ empty |
+| Recomputed yearly CPI change = INE's figure | ✔ empty |
+| Every region has a GISCO polygon | ✔ empty |
+| Gaps in the Household Budget Survey | 21, all from Ceuta and Melilla |
+| Wage outliers (±8 % against the previous and next year) | 128, real values; kept |
 
-## Cómo reproducirlo
+## Run it
 
-**Dependencias:** Python 3, Docker y [Pentaho Data Integration](https://pentaho.com/) 10.2 (no incluido en el repositorio).
+**Requirements:** Python 3, Docker and [Pentaho Data Integration](https://pentaho.com/) 10.2 (not included in the repository).
 
-Desde la raíz del repositorio:
+From the root of the repository:
 
 ```bash
-# 1. Fuentes
+# 1. Sources
 python3 etl/python/descargar_datos.py
 
 # 2. MySQL
@@ -99,38 +101,38 @@ cp warehouse/.env.example warehouse/.env
 (cd warehouse && docker compose up -d)
 
 # 3. ETL (Pentaho)
-<ruta de Pentaho>/data-integration/kitchen.sh -file="$(pwd)/etl/pentaho/etl_completo.kjb"
+<path to Pentaho>/data-integration/kitchen.sh -file="$(pwd)/etl/pentaho/etl_completo.kjb"
 
-# 4. Tripletas y visualizaciones
+# 4. Triples and visualizations
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python etl/python/generar_tripletas.py
 .venv/bin/python etl/python/comprobar_tripletas.py
 .venv/bin/python visualizations/generar_visualizaciones.py
 ```
 
-Para cargar MySQL, Pentaho necesita el driver `mysql-connector-j` en `data-integration/lib/` y estas variables en `~/.kettle/kettle.properties`: `APD_DB_HOST`, `APD_DB_PORT`, `APD_DB_NAME`, `APD_DB_USER` y `APD_DB_PASSWORD`.
+To load MySQL, Pentaho needs the `mysql-connector-j` driver in `data-integration/lib/` and these variables in `~/.kettle/kettle.properties`: `APD_DB_HOST`, `APD_DB_PORT`, `APD_DB_NAME`, `APD_DB_USER` and `APD_DB_PASSWORD`.
 
-## Autores
+## Team
 
 - Unai Harvey ([@UnaiHarvey](https://github.com/UnaiHarvey))
 - Álvaro López ([@alvarolopez6](https://github.com/alvarolopez6))
 - Darío Marimón ([@dario-marimon](https://github.com/dario-marimon))
 - María Ripoll ([@mariaripoll4](https://github.com/mariaripoll4))
 
-## Referencias
+## References
 
-- INE. Índice de Precios de Consumo, base 2025 (tabla 76136). https://www.ine.es/jaxiT3/files/t/es/csv_bdsc/76136.csv
-- INE. Encuesta Trimestral de Coste Laboral (tabla 6061). https://www.ine.es/jaxiT3/files/t/es/csv_bdsc/6061.csv
-- INE. Encuesta de Presupuestos Familiares (tabla 73991). https://www.ine.es/jaxiT3/files/t/es/csv_bdsc/73991.csv
-- INE. API Tempus. https://ine.es/dyngs/DAB/index.htm?cid=1100
+- INE. Consumer Price Index, base 2025 (table 76136). https://www.ine.es/jaxiT3/files/t/es/csv_bdsc/76136.csv
+- INE. Quarterly Labour Cost Survey (table 6061). https://www.ine.es/jaxiT3/files/t/es/csv_bdsc/6061.csv
+- INE. Household Budget Survey (table 73991). https://www.ine.es/jaxiT3/files/t/es/csv_bdsc/73991.csv
+- INE. Tempus API. https://ine.es/dyngs/DAB/index.htm?cid=1100
 - Wikidata Query Service (SPARQL). https://query.wikidata.org/
-- Eurostat GISCO, regiones NUTS 2024. https://gisco-services.ec.europa.eu/distribution/v2/nuts/
+- Eurostat GISCO, NUTS 2024 regions. https://gisco-services.ec.europa.eu/distribution/v2/nuts/
 - Schema.org. https://schema.org/
 - Pentaho Data Integration. https://pentaho.com/
 - rdflib. https://rdflib.readthedocs.io/
 - Plotly. https://plotly.com/python/
 - deck.gl. https://deck.gl/
 
-## Licencia
+## Licence
 
-MIT. Ver [`LICENSE`](LICENSE).
+MIT. See [`LICENSE`](LICENSE).
